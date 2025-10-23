@@ -1,7 +1,7 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-const int b_sz = 4;
+const int b_sz = 3;
 
 bool play = true, clear = true;
 char state[b_sz][b_sz];
