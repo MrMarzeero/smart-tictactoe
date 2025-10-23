@@ -2,9 +2,19 @@
 using namespace std;
 
 const int b_sz = 3;
+const int inf = 110;
 
 bool play = true, clear = true;
 char state[b_sz][b_sz];
+
+//Clear Screen in any operational system
+void clearScreen() {
+    #ifdef _WIN32
+        system("cls");
+    #else
+        system("clear");
+    #endif
+}
 
 //Output current game state
 void curState() {
@@ -26,17 +36,18 @@ void userMove() {
     int a, b; 
     while(!valid) {
         cout << "Please give the coordinate (Column, Line) where you want to place\n" << flush;
+        cout << "Give it separeted by space like: '1 3' reffering to the column and line respectively.\n" << flush;
         cin >> b >> a;
         a--; b--;
         if(state[a][b] == '#') valid = true;
         else {
-            system("cls");
+            clearScreen();
             cout << "Invalid position!\n" << flush;
             curState();
         } 
     }
     state[a][b] = 'O';
-    system("cls");
+    clearScreen();
 }
 
 int checkState(char state[b_sz][b_sz]) {
@@ -99,33 +110,38 @@ int checkState(char state[b_sz][b_sz]) {
     return 2;
 }
 
-int minimax(bool turn, char state[b_sz][b_sz]) {
+int minimax(bool turn, char state[b_sz][b_sz], int alpha, int beta) {
     int cur = checkState(state);
     if(cur != 2) return cur;
 
-    int minState;
+    int eval;
     if(turn) {
-        minState = -1;
+        eval = -inf;
         for (int i = 0; i < b_sz; i++) {
             for (int j = 0; j < b_sz; j++) {
                 if(state[i][j] != '#') continue;
                 state[i][j] = 'X';
-                minState = max(minState, minimax(!turn, state));
+                eval = max(eval, minimax(!turn, state, alpha, beta));
                 state[i][j] = '#';
+                alpha = max(alpha, eval);
+                if(beta <= alpha) return eval;
             }
         }
     } else {
-        minState = 1;
+        eval = inf;
         for (int i = 0; i < b_sz; i++) {
             for (int j = 0; j < b_sz; j++) {
                 if(state[i][j] != '#') continue;
                 state[i][j] = 'O';
-                minState = min(minState, minimax(!turn, state));
+                eval = min(eval, minimax(!turn, state, alpha, beta));
                 state[i][j] = '#';
+
+                beta = min(beta, eval);
+                if(beta <= alpha) return eval;
             }
         }
     }
-    return minState;
+    return eval;
 }
 
 void game() {
@@ -136,7 +152,7 @@ void game() {
     cout << "Wanna play first? (Yes(default)/No)\n" << flush;
     bool turn = true;
     string s; cin >> s;
-    system("cls");
+    clearScreen();
     
     if(s != "No") userMove();
     
@@ -159,7 +175,7 @@ void game() {
                 }
                 state[i][j] = 'X';
                 int finalState = checkState(state);
-                int evaluate = (finalState == 2 ? minimax(!turn, state) : finalState);
+                int evaluate = (finalState == 2 ? minimax(!turn, state, -inf, inf) : finalState);
                 if(evaluate > best) {
                     posX = i; posY = j;
                     best = evaluate;  
@@ -195,7 +211,7 @@ int32_t main() {
 
     bool a = false;
     while(play) {
-        system("cls");
+        clearScreen();
         clear = true;
         game();
     }
